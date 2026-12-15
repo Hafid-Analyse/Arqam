@@ -475,10 +475,10 @@ function renderCard(it, idx) {
   }
   if (currentTab === 'hotels') sub = escapeHtml([it.type, it.wilaya].filter(Boolean).join(' • '));
 
-  const phoneLine = it.phone
-    ? '<div class="card-phone" data-phone="' + escapeHtml(it.phone) + '">📱 ' + escapeHtml(it.phone) +
-      ' <span class="copy-hint">نسخ</span></div>'
-    : '';
+  // سطر نسخ لكل رقم (الزبون صاحب الرقمين يظهر له سطران)
+  const phoneLine = phonesOf_(it.phone).map(num =>
+    '<div class="card-phone" data-phone="' + escapeHtml(num) + '">📱 ' + escapeHtml(num) +
+      ' <span class="copy-hint">نسخ</span></div>').join('');
 
   const href = safeUrl(it.mapLink);
   const mapBtn = href
@@ -494,6 +494,24 @@ function renderCard(it, idx) {
       '<button class="action-btn details" data-idx="' + idx + '">ℹ️ تفاصيل</button>' +
     '</div>' +
   '</div>';
+}
+
+/**
+ * خانة الهاتف ← قائمة أرقام نظيفة للنسخ والاتصال:
+ * "(   )656-88-03-57 / (   )667-34-95-56" ← ["0656880357", "0667349556"]
+ * "(213)556-67-86-00" ← ["0556678600"]، و"(bakir)" وأمثالها تُحذف.
+ * إن لم يُفهم الرقم (صيغة غريبة في ورقة النقل أو الفنادق) يبقى كما هو.
+ */
+function phonesOf_(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return [];
+  const nums = text.split(/[\/,;]/).map(part => {
+    let d = part.replace(/\([^)]*[A-Za-z\u0600-\u06FF][^)]*\)/g, '').replace(/\D/g, '');
+    if (d.indexOf('213') === 0 && d.length === 12) d = '0' + d.slice(3);
+    if (d.length === 9) d = '0' + d;
+    return d.length >= 9 ? d : '';
+  }).filter((d, i, all) => d && all.indexOf(d) === i);
+  return nums.length ? nums : [text];
 }
 
 /* نسخ رقم الهاتف بضغطة واحدة */
@@ -531,14 +549,14 @@ function showDetails(idx) {
     rows.push(['المنطقة', it.region]);
     if (it.ville) rows.push(['المدينة', it.ville]);
     if (it.wilaya) rows.push(['الولاية', it.wilaya]);
-    rows.push(['الهاتف', it.phone || '—']);
+    rows.push(['الهاتف', phonesOf_(it.phone).join(' / ') || '—']);
   } else if (currentTab === 'transport') {
     rows.push(['اسم الشركة', it.name]);
-    rows.push(['الهاتف', it.phone || '—']);
+    rows.push(['الهاتف', phonesOf_(it.phone).join(' / ') || '—']);
   } else {
     rows.push(['النوع', it.type]);
     rows.push(['الولاية', it.wilaya]);
-    rows.push(['الهاتف', it.phone || '—']);
+    rows.push(['الهاتف', phonesOf_(it.phone).join(' / ') || '—']);
   }
 
   $('details-title').textContent = it.name || it.label;
