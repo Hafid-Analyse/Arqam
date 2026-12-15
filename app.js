@@ -495,7 +495,7 @@ function renderCard(it, idx) {
     '<div class="card-actions">' +
       mapBtn +
       '<button class="action-btn details" data-idx="' + idx + '">ℹ️ تفاصيل</button>' +
-      '<a class="action-btn share" href="https://wa.me/?text=' + encodeURIComponent(shareText_(it)) +
+      '<a class="action-btn share" href="' + escapeHtml(waLink_(shareText_(it))) +
         '" target="_blank" rel="noopener">💬 واتساب</a>' +
     '</div>' +
   '</div>';
@@ -517,6 +517,18 @@ function phonesOf_(raw) {
     return d.length >= 9 ? d : '';
   }).filter((d, i, all) => d && all.indexOf(d) === i);
   return nums.length ? nums : [text];
+}
+
+/**
+ * رابط المشاركة: على أندرويد يفتح واتساب بيزنس مباشرة (com.whatsapp.w4b)،
+ * وإن لم يكن مثبتاً يرجع إلى wa.me (واتساب العادي). على باقي الأجهزة: wa.me.
+ */
+function waLink_(text) {
+  const fallback = 'https://wa.me/?text=' + encodeURIComponent(text);
+  if (!/Android/i.test(navigator.userAgent)) return fallback;
+  return 'intent://send?text=' + encodeURIComponent(text) +
+    '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' +
+    encodeURIComponent(fallback) + ';end';
 }
 
 /** نص مرتّب لمشاركة البطاقة عبر واتساب: الاسم، المنطقة/المدينة/الولاية، الأرقام، الخريطة */
