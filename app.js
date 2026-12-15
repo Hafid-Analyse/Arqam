@@ -475,10 +475,13 @@ function renderCard(it, idx) {
   }
   if (currentTab === 'hotels') sub = escapeHtml([it.type, it.wilaya].filter(Boolean).join(' • '));
 
-  // سطر نسخ لكل رقم (الزبون صاحب الرقمين يظهر له سطران)
+  // لكل رقم: الضغط على الرقم ينسخه، وزر 📞 بجانبه يتصل مباشرة
   const phoneLine = phonesOf_(it.phone).map(num =>
-    '<div class="card-phone" data-phone="' + escapeHtml(num) + '">📱 ' + escapeHtml(num) +
-      ' <span class="copy-hint">نسخ</span></div>').join('');
+    '<div class="phone-row">' +
+      '<div class="card-phone" data-phone="' + escapeHtml(num) + '">📱 ' + escapeHtml(num) +
+        ' <span class="copy-hint">نسخ</span></div>' +
+      (/^\d+$/.test(num) ? '<a class="phone-call" href="tel:' + escapeHtml(num) + '">📞 اتصال</a>' : '') +
+    '</div>').join('');
 
   const href = safeUrl(it.mapLink);
   const mapBtn = href
@@ -492,6 +495,8 @@ function renderCard(it, idx) {
     '<div class="card-actions">' +
       mapBtn +
       '<button class="action-btn details" data-idx="' + idx + '">ℹ️ تفاصيل</button>' +
+      '<a class="action-btn share" href="https://wa.me/?text=' + encodeURIComponent(shareText_(it)) +
+        '" target="_blank" rel="noopener">💬 واتساب</a>' +
     '</div>' +
   '</div>';
 }
@@ -512,6 +517,23 @@ function phonesOf_(raw) {
     return d.length >= 9 ? d : '';
   }).filter((d, i, all) => d && all.indexOf(d) === i);
   return nums.length ? nums : [text];
+}
+
+/** نص مرتّب لمشاركة البطاقة عبر واتساب: الاسم، المنطقة/المدينة/الولاية، الأرقام، الخريطة */
+function shareText_(it) {
+  const lines = ['*' + (it.name || it.label || '') + '*'];
+  if (currentTab === 'clients') {
+    if (it.region) lines.push('📍 المنطقة: ' + it.region);
+    const place = [it.ville, it.wilaya].filter(Boolean).join(' — ');
+    if (place) lines.push('🏙️ المدينة: ' + place);
+  } else if (currentTab === 'hotels') {
+    if (it.type) lines.push('🏷️ النوع: ' + it.type);
+    if (it.wilaya) lines.push('📍 الولاية: ' + it.wilaya);
+  }
+  phonesOf_(it.phone).forEach(num => lines.push('📞 ' + num));
+  const map = safeUrl(it.mapLink);
+  if (map) lines.push('🗺️ الخريطة: ' + map);
+  return lines.join('\n');
 }
 
 /* نسخ رقم الهاتف بضغطة واحدة */
