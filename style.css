@@ -221,7 +221,13 @@
   .action-btn.call { background: linear-gradient(135deg, var(--dark-pink), var(--mid-pink)); }
   .action-btn.map { background: linear-gradient(135deg, var(--yellow), var(--yellow-soft)); color: #5c4200; }
   .action-btn.details { background: #fff; color: var(--dark-pink); box-shadow: inset 0 0 0 1.5px var(--dark-pink); }
-  .action-btn.share { background: linear-gradient(135deg, #25D366, #128C7E); }
+  .action-btn.share { background: #fff; color: var(--dark-pink); box-shadow: inset 0 0 0 1.5px var(--mid-pink); }
+  .phone-wa {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    font-size: 15px; text-decoration: none;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+  }
   .phone-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .phone-call {
     display: inline-flex; align-items: center; gap: 4px;
@@ -333,6 +339,7 @@
     color: var(--text-dark);
     border-color: rgba(255,255,255,0.15);
   }
+  body.dark-mode .action-btn.share,
   body.dark-mode .action-btn.details {
     background: rgba(255,255,255,0.06);
   }

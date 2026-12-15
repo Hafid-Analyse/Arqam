@@ -480,7 +480,10 @@ function renderCard(it, idx) {
     '<div class="phone-row">' +
       '<div class="card-phone" data-phone="' + escapeHtml(num) + '">📱 ' + escapeHtml(num) +
         ' <span class="copy-hint">نسخ</span></div>' +
-      (/^\d+$/.test(num) ? '<a class="phone-call" href="tel:' + escapeHtml(num) + '">📞 اتصال</a>' : '') +
+      (/^\d+$/.test(num)
+        ? '<a class="phone-call" href="tel:' + escapeHtml(num) + '">📞 اتصال</a>' +
+          '<a class="phone-wa" href="' + escapeHtml(waChatLink_(num)) + '" target="_blank" rel="noopener" title="محادثة واتساب">💬</a>'
+        : '') +
     '</div>').join('');
 
   const href = safeUrl(it.mapLink);
@@ -496,7 +499,7 @@ function renderCard(it, idx) {
       mapBtn +
       '<button class="action-btn details" data-idx="' + idx + '">ℹ️ تفاصيل</button>' +
       '<a class="action-btn share" href="' + escapeHtml(waLink_(shareText_(it))) +
-        '" target="_blank" rel="noopener">💬 واتساب</a>' +
+        '" target="_blank" rel="noopener">📤 مشاركة</a>' +
     '</div>' +
   '</div>';
 }
@@ -527,6 +530,19 @@ function waLink_(text) {
   const fallback = 'https://wa.me/?text=' + encodeURIComponent(text);
   if (!/Android/i.test(navigator.userAgent)) return fallback;
   return 'intent://send?text=' + encodeURIComponent(text) +
+    '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' +
+    encodeURIComponent(fallback) + ';end';
+}
+
+/**
+ * فتح محادثة واتساب مع الرقم مباشرة: 0656880357 ← 213656880357.
+ * على أندرويد في واتساب بيزنس (والرجوع إلى wa.me إن لم يكن مثبتاً)، وعلى باقي الأجهزة wa.me.
+ */
+function waChatLink_(num) {
+  const intl = '213' + String(num).replace(/^0/, '');
+  const fallback = 'https://wa.me/' + intl;
+  if (!/Android/i.test(navigator.userAgent)) return fallback;
+  return 'intent://send?phone=' + intl +
     '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' +
     encodeURIComponent(fallback) + ';end';
 }
